@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebPlan+</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f4;
+    --panel: #ffffff;
+    --border: #d4d4d4;
+    --text: #1a1a1a;
+    --muted: #737373;
+    --accent: #1a1a1a;
+    --accent2: #dc2626;
+    --row: 48px;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.4;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOPBAR */
+  #topbar {
+    height: 44px;
+    background: var(--text);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 24px;
+    flex-shrink: 0;
+    border-bottom: 2px solid #000;
+  }
+  #topbar .logo {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+  #topbar .logo span { color: var(--accent2); }
+  #topbar nav { display: flex; gap: 2px; margin-left: 8px; }
+  #topbar nav button {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    padding: 6px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  #topbar nav button.active { background: rgba(255,255,255,0.12); color: #fff; }
+  #topbar nav button:hover:not(.active) { color: #ddd; }
+  #topbar .actions { margin-left: auto; display: flex; gap: 8px; }
+  #topbar .actions button {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 5px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  #topbar .actions button.primary {
+    background: var(--accent2);
+    border-color: var(--accent2);
+  }
+  #topbar .actions button:hover { opacity: 0.8; }
+
+  /* PROJECT META BAR */
+  #metabar {
+    height: 32px;
+    background: #e8e8e8;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  #metabar input {
+    background: transparent;
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    font-weight: 500;
+    outline: none;
+    min-width: 0;
+    width: 140px;
+    flex-shrink: 1;
+  }
+  #metabar .meta-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  #metabar .sep { color: #ccc; flex-shrink: 0; }
+
+  /* MAIN LAYOUT */
+  #main {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* PANELS */
+  .panel {
+    display: none;
+    flex: 1;
+    overflow: hidden;
+  }
+  .panel.active { display: flex; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .sidebar-section { border-bottom: 1px solid var(--border); }
+  .sidebar-section h3 {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding: 10px 12px 6px;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    font-size: 12px;
+  }
+  .sidebar-item:hover { background: var(--bg); }
+  .sidebar-item.active { border-left-color: var(--accent2); background: #fef2f2; }
+  .sidebar-item .icon { width: 16px; text-align: center; font-size: 14px; }
+
+  /* CONTENT */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h4 {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* FORM ELEMENTS */
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+  }
+  input[type="text"], input[type="number"], input[type="email"], select, textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 7px 9px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--text);
+    border-radius: 2px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* BUTTONS */
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 7px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 2px;
+    color: var(--text);
+  }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--text); color: #fff; border-color: var(--text); }
+  .btn-primary:hover { background: #333; }
+  .btn-danger { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+  .btn-sm { padding: 4px 9px; font-size: 10px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+  /* COLOR PALETTE */
+  .palette-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .color-swatch {
+    width: 52px;
+    height: 52px;
+    border-radius: 2px;
+    border: 1px solid rgba(0,0,0,0.1);
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .color-swatch .swatch-label {
+    font-size: 9px;
+    font-family: var(--font-mono);
+    color: rgba(255,255,255,0.9);
+    background: rgba(0,0,0,0.4);
+    width: 100%;
+    text-align: center;
+    padding: 2px 0;
+  }
+  .color-swatch .remove-color {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 14px;
+    height: 14px;
+    font-size: 9px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .color-swatch:hover .remove-color { display: flex; }
+  .color-picker-row { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
+  input[type="color"] {
+    width: 44px;
+    height: 34px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  /* PALETTE PRESETS */
+  .preset-palette {
+    display: flex;
+    height: 32px;
+    border-radius: 2px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    margin-bottom: 4px;
+  }
+  .preset-palette:hover { border-color: var(--accent); }
+  .preset-palette .pc { flex: 1; }
+  .preset-label { font-size: 10px; font-family: var(--font-mono); color: var(--muted); margin-bottom: 8px; }
+
+  /* TYPOGRAPHY */
+  .font-card {
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: border-color 0.1s;
+  }
+  .font-card.selected { border-color: var(--accent); background: #fafafa; }
+  .font-card .font-preview { font-size: 22px; line-height: 1; margin-bottom: 6px; }
+  .font-card .font-meta { font-size: 10px; font-family: var(--font-mono); color: var(--muted); }
+
+  /* LAYOUT THUMBS */
+  .layout-thumb {
+    border: 2px solid var(--border);
+    border-radius: 2px;
+    padding: 10px;
+    cursor: pointer;
+    aspect-ratio: 16/10;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.1s;
+  }
+  .layout-thumb.selected { border-color: var(--accent2); }
+  .layout-thumb .lt-bar { background: #1a1a1a; border-radius: 1px; }
+  .layout-thumb .lt-hero { background: #d4d4d4; border-radius: 1px; flex: 2; }
+  .layout-thumb .lt-row { display: flex; gap: 4px; flex: 1; }
+  .layout-thumb .lt-col { background: #e5e5e5; border-radius: 1px; flex: 1; }
+  .layout-thumb .lt-sidebar { background: #d4d4d4; width: 30%; border-radius: 1px; }
+  .layout-thumb .lt-main { background: #e5e5e5; flex: 1; border-radius: 1px; }
+  .layout-thumb .lt-full { background: #e5e5e5; flex: 1; border-radius: 1px; }
+  .layout-label { font-size: 10px; font-family: var(--font-mono); color: var(--muted); text-align: center; margin-top: 4px; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+  }
+  .checklist .item-label { flex: 1; }
+  .checklist .item-tag {
+    font-size: 9px;
+    font-family: var(--font-mono);
+    padding: 2px 6px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .checklist .item-tag.essential { background: #fef2f2; border-color: #fca5a5; color: var(--accent2); }
+  .checklist .item-tag.optional { background: #f0fdf4; border-color: #86efac; color: #16a34a; }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    padding: 2px 8px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+  }
+
+  /* TIMELINE / BUDGET */
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .timeline-row:last-child { border-bottom: none; }
+  .timeline-row .phase { font-family: var(--font-mono); font-size: 11px; min-width: 120px; }
+  .timeline-row input[type="number"] { width: 70px; }
+  .timeline-bar { height: 6px; background: var(--accent); border-radius: 2px; min-width: 4px; }
+
+  /* PREVIEW PANE */
+  #preview-pane {
+    width: 360px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #preview-pane .pane-header {
+    height: 36px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    gap: 8px;
+  }
+  #preview-pane .pane-header span { margin-left: auto; cursor: pointer; }
+  #preview-frame {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    font-size: 12px;
+  }
+
+  /* SUMMARY CARD */
+  .summary-block { margin-bottom: 14px; }
+  .summary-block .sb-label {
+    font-size: 9px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .summary-block .sb-val { font-size: 12px; line-height: 1.5; }
+  .summary-colors { display: flex; gap: 4px; margin-top: 4px; }
+  .summary-colors .sc { width: 24px; height: 24px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.1); }
+
+  /* EXPORT */
+  .export-option {
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.1s;
+  }
+  .export-option:hover { border-color: var(--accent); }
+  .export-option.selected { border-color: var(--accent2); background: #fef2f2; }
+  .export-option h5 { font-family: var(--font-mono); font-size: 12px; margin-bottom: 4px; }
+  .export-option p { font-size: 11px; color: var(--muted); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    display: none;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    width: 520px;
+    max-height: 80vh;
+    overflow-y: auto;
+    border-radius: 2px;
+  }
+  .modal-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .modal-body { padding: 16px; }
+  .modal-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* PINCODE SCREEN */
+  #pinscreen {
+    position: fixed; inset: 0; background: #1a1a1a;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9000; flex-direction: column; gap: 24px;
+  }
+  #pinscreen .pin-logo { font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: #fff; }
+  #pinscreen .pin-logo span { color: var(--accent2); }
+  #pinscreen .pin-sub { font-family: var(--font-mono); font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; }
+  #pinscreen .pin-box { display: flex; gap: 10px; }
+  #pinscreen .pin-digit {
+    width: 48px; height: 56px; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 24px; font-weight: 600; color: #fff;
+    transition: border-color 0.15s;
+  }
+  #pinscreen .pin-digit.filled { border-color: rgba(255,255,255,0.4); }
+  #pinscreen .pin-digit.error { border-color: var(--accent2); background: rgba(220,38,38,0.1); }
+  #pinscreen .pin-keypad { display: grid; grid-template-columns: repeat(3,52px); gap: 8px; }
+  #pinscreen .pin-key {
+    height: 44px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 3px; color: #fff; font-family: var(--font-mono); font-size: 16px;
+    cursor: pointer; transition: background 0.1s;
+  }
+  #pinscreen .pin-key:hover { background: rgba(255,255,255,0.14); }
+  #pinscreen .pin-key.del { font-size: 13px; color: rgba(255,255,255,0.5); }
+  #pinscreen .pin-error { font-family: var(--font-mono); font-size: 11px; color: var(--accent2); min-height: 16px; text-align: center; }
+
+  /* DASHBOARD SCREEN */
+  #dashboard {
+    position: fixed; inset: 0; background: var(--bg);
+    display: none; flex-direction: column; z-index: 8000;
+  }
+  #dashboard.visible { display: flex; }
+  #dashboard .db-topbar {
+    height: 48px; background: #1a1a1a; display: flex; align-items: center;
+    padding: 0 24px; gap: 16px; flex-shrink: 0;
+  }
+  #dashboard .db-topbar .logo { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: #fff; }
+  #dashboard .db-topbar .logo span { color: var(--accent2); }
+  #dashboard .db-topbar .db-user { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: rgba(255,255,255,0.5); }
+  #dashboard .db-body { flex: 1; overflow-y: auto; padding: 32px; max-width: 1100px; margin: 0 auto; width: 100%; }
+  #dashboard .db-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; }
+  #dashboard .db-title { font-family: var(--font-mono); font-size: 20px; font-weight: 600; }
+  #dashboard .db-sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 4px; }
+  #dashboard .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .db-project-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 2px;
+    padding: 18px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+  }
+  .db-project-card:hover { border-color: #aaa; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .db-project-card .dpc-name { font-family: var(--font-mono); font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .db-project-card .dpc-client { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .db-project-card .dpc-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .db-project-card .dpc-swatches { display: flex; gap: 3px; margin-bottom: 12px; }
+  .db-project-card .dpc-swatch { width: 16px; height: 16px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.08); }
+  .db-project-card .dpc-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 2px; }
+  .db-project-card .dpc-date { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .db-project-card .dpc-actions { display: flex; gap: 6px; }
+  .db-new-card {
+    background: var(--panel); border: 2px dashed var(--border); border-radius: 2px;
+    padding: 18px; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 140px; gap: 10px;
+    transition: border-color 0.15s;
+  }
+  .db-new-card:hover { border-color: #aaa; }
+  .db-new-card .plus { font-size: 28px; color: var(--muted); }
+  .db-new-card .nl { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+  /* NEW PROJECT MODAL */
+  #new-project-modal .modal { width: 560px; }
+  .option-toggle {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px; border: 1px solid var(--border); border-radius: 2px;
+    cursor: pointer; transition: border-color 0.1s; margin-bottom: 8px;
+  }
+  .option-toggle:hover { border-color: #aaa; }
+  .option-toggle input[type="checkbox"] { margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+  .option-toggle .ot-text h5 { font-family: var(--font-mono); font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+  .option-toggle .ot-text p { font-size: 11px; color: var(--muted); }
+
+  /* COST HIDDEN MODE */
+  body.hide-costs .fi-price { text-decoration: line-through; color: #ccc !important; }
+  body.hide-costs .fi-price::after { content: ' n.v.t.'; font-size: 9px; }
+  body.hide-costs #feature-total { text-decoration: line-through; color: #ccc; }
+  body.hide-costs #feature-count::after { content: ' (kosten verborgen)'; }
+  body.hide-costs #budget-summary { opacity: 0.3; pointer-events: none; position: relative; }
+  body.hide-costs #budget-summary::after { content: 'Kosten niet van toepassing voor dit project'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: var(--muted); background: rgba(245,245,244,0.9); opacity: 1; }
+  body.hide-costs .cost-sensitive { text-decoration: line-through; color: #bbb; }
+  body.hide-costs [data-cost] { opacity: 0.4; }
+
+  /* SAVING INDICATOR */
+  #save-indicator {
+    position: fixed; bottom: 32px; right: 16px; background: #1a1a1a; color: #fff;
+    font-family: var(--font-mono); font-size: 10px; padding: 6px 12px; border-radius: 2px;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 500;
+  }
+  #save-indicator.show { opacity: 1; }
+
+  /* TABS inside content */
+  .tab-bar { display: flex; gap: 1px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    padding: 8px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* STATUS BAR */
+  #statusbar {
+    height: 24px;
+    background: var(--text);
+    color: rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+  #statusbar .sb-right { margin-left: auto; }
+
+  /* RANGE */
+  input[type="range"] {
+    -webkit-appearance: none;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    width: 100%;
+    border: none;
+    padding: 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    background: var(--text);
+    border-radius: 50%;
+  }
+
+  /* NOTES */
+  .note-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 2px;
+    padding: 10px 12px;
+    font-size: 11px;
+    color: #92400e;
+    font-family: var(--font-mono);
+    margin-bottom: 12px;
+  }
+
+  /* FEATURE ITEM */
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 6px;
+    background: var(--panel);
+  }
+  .feature-item input[type="checkbox"] { accent-color: var(--accent); }
+  .feature-item .fi-name { flex: 1; font-size: 12px; }
+  .feature-item .fi-effort {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    width: 60px;
+    text-align: right;
+  }
+  .feature-item .fi-price {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    width: 55px;
+    text-align: right;
+  }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  /* LIVE PREVIEW MOCKUP */
+  .mockup-frame {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .mockup-bar {
+    height: 24px;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .mockup-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .mockup-hero { padding: 24px 16px; text-align: center; }
+  .mockup-nav { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid #eee; }
+  .mockup-cols { display: flex; gap: 8px; padding: 12px; }
+  .mockup-col { flex: 1; background: #f5f5f4; height: 60px; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- PINCODE SCREEN -->
+<div id="pinscreen">
+  <div class="pin-logo">Web<span>Plan</span>+</div>
+  <div class="pin-sub">Voer toegangscode in</div>
+  <div class="pin-box">
+    <div class="pin-digit" id="pd0">·</div>
+    <div class="pin-digit" id="pd1">·</div>
+    <div class="pin-digit" id="pd2">·</div>
+    <div class="pin-digit" id="pd3">·</div>
+  </div>
+  <div class="pin-error" id="pin-error"></div>
+  <div class="pin-keypad">
+    <button class="pin-key" onclick="pinPress('1')">1</button>
+    <button class="pin-key" onclick="pinPress('2')">2</button>
+    <button class="pin-key" onclick="pinPress('3')">3</button>
+    <button class="pin-key" onclick="pinPress('4')">4</button>
+    <button class="pin-key" onclick="pinPress('5')">5</button>
+    <button class="pin-key" onclick="pinPress('6')">6</button>
+    <button class="pin-key" onclick="pinPress('7')">7</button>
+    <button class="pin-key" onclick="pinPress('8')">8</button>
+    <button class="pin-key" onclick="pinPress('9')">9</button>
+    <button class="pin-key del" onclick="pinPress('del')">⌫</button>
+    <button class="pin-key" onclick="pinPress('0')">0</button>
+    <button class="pin-key del" onclick="pinPress('clr')">C</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="db-topbar">
+    <div class="logo">Web<span>Plan</span>+</div>
+    <div class="db-user">Projectoverzicht</div>
+    <button onclick="document.getElementById('new-project-modal').classList.add('open')" class="btn btn-sm" style="margin-left:16px;background:var(--accent2);border-color:var(--accent2);color:#fff">+ Nieuw project</button>
+  </div>
+  <div class="db-body">
+    <div class="db-header">
+      <div>
+        <div class="db-title">Projecten</div>
+        <div class="db-sub" id="db-subtitle">Laden uit database...</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="db-search" placeholder="Zoek project..." style="width:200px;font-size:11px" oninput="filterProjects()">
+      </div>
+    </div>
+    <div class="db-grid" id="db-grid">
+      <div class="db-new-card" onclick="document.getElementById('new-project-modal').classList.add('open')">
+        <div class="plus">+</div>
+        <div class="nl">Nieuw project aanmaken</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal-overlay" id="new-project-modal">
+  <div class="modal" style="width:560px">
+    <div class="modal-header">
+      Nieuw project aanmaken
+      <button onclick="document.getElementById('new-project-modal').classList.remove('open')" style="background:none;border:none;cursor:pointer;font-size:16px">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2" style="margin-bottom:16px">
+        <div><label>Projectnaam *</label><input type="text" id="np-name" placeholder="Bijv. Website Bakkerij De Zon"></div>
+        <div><label>Klantnaam *</label><input type="text" id="np-client" placeholder="Naam klant"></div>
+        <div><label>Bedrijf</label><input type="text" id="np-company" placeholder="Bedrijfsnaam"></div>
+        <div><label>Type website</label>
+          <select id="np-type">
+            <option>Leadgeneratie</option>
+            <option>E-commerce / Webshop</option>
+            <option>Portfolio / Showcase</option>
+            <option>Informatiewebsite</option>
+            <option>Blog / Content</option>
+            <option>Booking / Reserveringen</option>
+            <option>Community / Ledenplatform</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-bottom:12px">Projectopties</div>
+
+      <div class="option-toggle" onclick="toggleOption(this,'hideCosts')">
+        <input type="checkbox" id="opt-hideCosts">
+        <div class="ot-text">
+          <h5>💰 Kosten niet van toepassing</h5>
+          <p>Prijzen en budgetoverzichten worden doorgestreept weergegeven. Handig als de klant de kosten al kent of als het een vaste prijs afspraak is.</p>
+        </div>
+      </div>
+      <div class="option-toggle" onclick="toggleOption(this,'hideTimeline')">
+        <input type="checkbox" id="opt-hideTimeline">
+        <div class="ot-text">
+          <h5>📅 Tijdlijn verbergen</h5>
+          <p>Planningsfase en tijdlijn zijn niet relevant of nog niet bekend voor dit project.</p>
+        </div>
+      </div>
+      <div class="option-toggle" onclick="toggleOption(this,'clientPresence')">
+        <input type="checkbox" id="opt-clientPresence" checked>
+        <div class="ot-text">
+          <h5>👥 Presentatiemodus inschakelen</h5>
+          <p>Toont een vereenvoudigde live samenvatting voor de klant. Technische details worden weggelaten.</p>
+        </div>
+      </div>
+      <div class="option-toggle" onclick="toggleOption(this,'showBudget')">
+        <input type="checkbox" id="opt-showBudget" checked>
+        <div class="ot-text">
+          <h5>📊 Budget berekening tonen</h5>
+          <p>Indicatief budget zichtbaar in de functielijst en planning. Vink uit voor interne projecten.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('new-project-modal').classList.remove('open')">Annuleren</button>
+      <button class="btn btn-primary" onclick="createNewProject()">Project aanmaken →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE INDICATOR -->
+<div id="save-indicator">✓ Opgeslagen</div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo">Web<span>Plan</span>+</div>
+  <nav>
+    <button class="active" onclick="switchPanel('brief')">Brief</button>
+    <button onclick="switchPanel('design')">Design</button>
+    <button onclick="switchPanel('layout')">Layout</button>
+    <button onclick="switchPanel('features')">Functies</button>
+    <button onclick="switchPanel('planning')">Planning</button>
+    <button onclick="switchPanel('export')">Export</button>
+  </nav>
+  <div class="actions">
+    <button onclick="autoGenerate()">⚡ Auto-genereer</button>
+    <button onclick="updatePreview()">↻ Preview</button>
+    <button class="primary" onclick="openExportModal()">↓ Exporteer</button>
+  </div>
+</div>
+
+<!-- METABAR -->
+<div id="metabar">
+  <span style="color:var(--muted);flex-shrink:0">Project:</span>
+  <input type="text" id="projectName" value="Nieuw Project" style="font-weight:600" onchange="updateStatusBar()">
+  <span class="sep">|</span>
+  <span style="flex-shrink:0">Klant:</span>
+  <input type="text" id="clientName" value="—" onchange="updateStatusBar()">
+  <div class="meta-right">
+    <span class="sep">|</span>
+    <span style="white-space:nowrap">Datum: <strong id="today-date"></strong></span>
+    <span class="sep">|</span>
+    <span id="completion-pct" style="color:var(--accent2);white-space:nowrap">0% compleet</span>
+    <span class="sep">|</span>
+    <button onclick="goToDashboard()" style="background:none;border:none;cursor:pointer;font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,0.5);background:#1a1a1a;padding:3px 8px;border-radius:2px">⌂ Dashboard</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- === BRIEF PANEL === -->
+  <div class="panel active" id="panel-brief">
+    <div class="content">
+      <div style="max-width:800px">
+        <div class="section-title">Projectbrief <span class="tag">stap 1/6</span></div>
+
+        <div class="card">
+          <h4>Klantinformatie</h4>
+          <div class="grid-3">
+            <div><label>Bedrijfsnaam</label><input type="text" id="company" placeholder="Bijv. Bakkerij De Zon"></div>
+            <div><label>Sector / Branche</label><input type="text" id="sector" placeholder="Bijv. Horeca"></div>
+            <div><label>Website URL (huidig)</label><input type="text" id="currentUrl" placeholder="www.oud-domein.nl"></div>
+            <div><label>Contactpersoon</label><input type="text" id="contact" placeholder="Naam"></div>
+            <div><label>E-mail</label><input type="email" id="email" placeholder="info@bedrijf.nl"></div>
+            <div><label>Telefoon</label><input type="text" id="phone" placeholder="+31 6 00 000 000"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Projectomschrijving</h4>
+          <div class="grid-2" style="gap:16px">
+            <div>
+              <label>Doel van de website</label>
+              <select id="websiteGoal">
+                <option>Leadgeneratie</option>
+                <option>E-commerce / Webshop</option>
+                <option>Portfolio / Showcase</option>
+                <option>Informatiewebsite</option>
+                <option>Blog / Content</option>
+                <option>Booking / Reserveringen</option>
+                <option>Community / Ledenplatform</option>
+              </select>
+            </div>
+            <div>
+              <label>Doelgroep</label>
+              <input type="text" id="targetAudience" placeholder="Bijv. MKB ondernemers, 30-55 jaar">
+            </div>
+            <div>
+              <label>Korte projectomschrijving</label>
+              <textarea id="projectDesc" placeholder="Beschrijf het project in 2-3 zinnen..."></textarea>
+            </div>
+            <div>
+              <label>Inspiratie / referentiesites</label>
+              <textarea id="references" placeholder="www.site1.nl&#10;www.site2.com&#10;..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Toon & Uitstraling</h4>
+          <div class="grid-2">
+            <div>
+              <label>Merkpersoonlijkheid</label>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px" id="personality-tags">
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Professioneel"> Professioneel</label>
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Speels"> Speels</label>
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Luxe"> Luxe</label>
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Duurzaam"> Duurzaam</label>
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Minimalitisch"> Minimalistisch</label>
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Energiek"> Energiek</label>
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Betrouwbaar"> Betrouwbaar</label>
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Modern"> Modern</label>
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Klassiek"> Klassiek</label>
+                <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px;cursor:pointer"><input type="checkbox" value="Technisch"> Technisch</label>
+              </div>
+            </div>
+            <div>
+              <label>Notities overleg</label>
+              <textarea id="briefNotes" placeholder="Extra opmerkingen uit het gesprek..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Concurrentieanalyse</h4>
+          <div id="competitors-list">
+            <div class="timeline-row">
+              <input type="text" placeholder="Concurrent 1" style="flex:1">
+              <input type="text" placeholder="URL" style="flex:1">
+              <input type="text" placeholder="Sterk punt" style="flex:1">
+            </div>
+            <div class="timeline-row">
+              <input type="text" placeholder="Concurrent 2" style="flex:1">
+              <input type="text" placeholder="URL" style="flex:1">
+              <input type="text" placeholder="Sterk punt" style="flex:1">
+            </div>
+          </div>
+          <button class="btn btn-sm" style="margin-top:10px" onclick="addCompetitor()">+ Concurrent toevoegen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW PANE -->
+    <div id="preview-pane">
+      <div class="pane-header">Live Samenvatting <span onclick="updatePreview()" title="Vernieuwen">↻</span></div>
+      <div id="preview-frame">
+        <div class="note-box">Vul de brief in en klik ↻ om de samenvatting te laden.</div>
+        <div id="summary-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === DESIGN PANEL === -->
+  <div class="panel" id="panel-design">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <h3>Kleur</h3>
+        <div class="sidebar-item active" onclick="switchDesignTab('colors')"><span class="icon">🎨</span>Kleurenpalet</div>
+        <div class="sidebar-item" onclick="switchDesignTab('presets')"><span class="icon">⚡</span>Presets</div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Typografie</h3>
+        <div class="sidebar-item" onclick="switchDesignTab('typography')"><span class="icon">T</span>Lettertype</div>
+        <div class="sidebar-item" onclick="switchDesignTab('fontscale')"><span class="icon">↕</span>Schaal</div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Stijl</h3>
+        <div class="sidebar-item" onclick="switchDesignTab('spacing')"><span class="icon">⊞</span>Spacing & Radius</div>
+        <div class="sidebar-item" onclick="switchDesignTab('mockup')"><span class="icon">👁</span>Live Mockup</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Colors -->
+      <div id="design-colors" class="tab-content active">
+        <div class="section-title">Kleurenpalet <button class="btn btn-sm" onclick="autoColors()">⚡ Auto-genereer palet</button></div>
+
+        <div class="card">
+          <h4>Primaire kleuren</h4>
+          <div class="palette-grid" id="primary-palette">
+          </div>
+          <div class="color-picker-row">
+            <input type="color" id="colorPickerPrimary" value="#1a1a1a">
+            <input type="text" id="colorHexPrimary" placeholder="#1a1a1a" style="width:100px">
+            <button class="btn btn-sm" onclick="addColor('primary')">+ Toevoegen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Secundaire kleuren</h4>
+          <div class="palette-grid" id="secondary-palette"></div>
+          <div class="color-picker-row">
+            <input type="color" id="colorPickerSecondary" value="#dc2626">
+            <input type="text" id="colorHexSecondary" placeholder="#dc2626" style="width:100px">
+            <button class="btn btn-sm" onclick="addColor('secondary')">+ Toevoegen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Neutrale / Achtergrondkleuren</h4>
+          <div class="palette-grid" id="neutral-palette"></div>
+          <div class="color-picker-row">
+            <input type="color" id="colorPickerNeutral" value="#f5f5f4">
+            <input type="text" id="colorHexNeutral" placeholder="#f5f5f4" style="width:100px">
+            <button class="btn btn-sm" onclick="addColor('neutral')">+ Toevoegen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Presets -->
+      <div id="design-presets" class="tab-content">
+        <div class="section-title">Kleurpresets</div>
+        <div class="grid-2" id="preset-list"></div>
+      </div>
+
+      <!-- Typography -->
+      <div id="design-typography" class="tab-content">
+        <div class="section-title">Lettertype kiezen</div>
+        <div class="note-box">Kies een heading font en body font voor de website. Deze combinatie bepaalt de sfeer.</div>
+        <div class="card">
+          <h4>Heading Font</h4>
+          <div class="grid-2" id="heading-fonts"></div>
+        </div>
+        <div class="card">
+          <h4>Body Font</h4>
+          <div class="grid-2" id="body-fonts"></div>
+        </div>
+      </div>
+
+      <!-- Font scale -->
+      <div id="design-fontscale" class="tab-content">
+        <div class="section-title">Typografie Schaal</div>
+        <div class="card">
+          <h4>Lettergroottes (px)</h4>
+          <div id="font-scale-preview"></div>
+          <div style="margin-top:16px">
+            <label>Base font size: <strong id="base-size-val">16</strong>px</label>
+            <input type="range" min="12" max="24" value="16" id="baseFontSize" oninput="updateFontScale()">
+          </div>
+          <div style="margin-top:12px">
+            <label>Schaalverhouding</label>
+            <select id="scaleRatio" onchange="updateFontScale()">
+              <option value="1.2">Minor Third (1.2)</option>
+              <option value="1.25" selected>Major Third (1.25)</option>
+              <option value="1.333">Perfect Fourth (1.333)</option>
+              <option value="1.5">Perfect Fifth (1.5)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spacing -->
+      <div id="design-spacing" class="tab-content">
+        <div class="section-title">Spacing & Afwerking</div>
+        <div class="card">
+          <h4>Border Radius</h4>
+          <div class="grid-4">
+            <div onclick="setRadius('none')" style="border:2px solid var(--border);padding:10px;cursor:pointer;text-align:center">
+              <div style="width:40px;height:40px;background:#1a1a1a;margin:auto;border-radius:0"></div>
+              <div style="font-size:10px;margin-top:4px;font-family:var(--font-mono)">Geen</div>
+            </div>
+            <div onclick="setRadius('sm')" style="border:2px solid var(--border);padding:10px;cursor:pointer;text-align:center">
+              <div style="width:40px;height:40px;background:#1a1a1a;margin:auto;border-radius:4px"></div>
+              <div style="font-size:10px;margin-top:4px;font-family:var(--font-mono)">Klein</div>
+            </div>
+            <div onclick="setRadius('md')" style="border:2px solid var(--border);padding:10px;cursor:pointer;text-align:center">
+              <div style="width:40px;height:40px;background:#1a1a1a;margin:auto;border-radius:8px"></div>
+              <div style="font-size:10px;margin-top:4px;font-family:var(--font-mono)">Middel</div>
+            </div>
+            <div onclick="setRadius('xl')" style="border:2px solid var(--border);padding:10px;cursor:pointer;text-align:center">
+              <div style="width:40px;height:40px;background:#1a1a1a;margin:auto;border-radius:20px"></div>
+              <div style="font-size:10px;margin-top:4px;font-family:var(--font-mono)">Groot</div>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <label>Geselecteerd: <strong id="radius-val">Klein (4px)</strong></label>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Witruimte Stijl</h4>
+          <div class="grid-3">
+            <div onclick="setSpacing('compact')" class="export-option"><h5>Compact</h5><p>Dense informatie, weinig padding</p></div>
+            <div onclick="setSpacing('balanced')" class="export-option selected"><h5>Balanced</h5><p>Standaard, evenwichtig</p></div>
+            <div onclick="setSpacing('airy')" class="export-option"><h5>Airy</h5><p>Veel ruimte, luxe gevoel</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mockup -->
+      <div id="design-mockup" class="tab-content">
+        <div class="section-title">Live Kleur Mockup</div>
+        <div class="card">
+          <h4>Website preview met gekozen kleuren</h4>
+          <div class="mockup-frame" id="live-mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dot" style="background:#ef4444"></div>
+              <div class="mockup-dot" style="background:#f59e0b"></div>
+              <div class="mockup-dot" style="background:#22c55e"></div>
+            </div>
+            <div class="mockup-nav" id="mockup-nav">
+              <strong id="mockup-brand">Bedrijfsnaam</strong>
+              <div style="display:flex;gap:12px;font-size:11px">Home | Over | Contact</div>
+            </div>
+            <div class="mockup-hero" id="mockup-hero" style="background:#f5f5f4;padding:32px 16px">
+              <div id="mockup-heading" style="font-size:22px;font-weight:700;margin-bottom:8px">Welkom op onze website</div>
+              <div id="mockup-sub" style="font-size:12px;color:#666;margin-bottom:14px">Jouw ondertitel hier — overtuig bezoekers in één zin.</div>
+              <button id="mockup-btn" style="padding:8px 20px;border:none;cursor:pointer;font-size:12px;border-radius:4px">Contact opnemen</button>
+            </div>
+            <div class="mockup-cols">
+              <div class="mockup-col"></div>
+              <div class="mockup-col"></div>
+              <div class="mockup-col"></div>
+            </div>
+          </div>
+          <button class="btn btn-sm" style="margin-top:12px" onclick="applyColorsToMockup()">↻ Update mockup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === LAYOUT PANEL === -->
+  <div class="panel" id="panel-layout">
+    <div class="content">
+      <div class="section-title">Layout & Paginastructuur</div>
+
+      <div class="card">
+        <h4>Algemene Lay-out Stijl</h4>
+        <div id="layout-grid" class="grid-4" style="gap:16px"></div>
+      </div>
+
+      <div class="card">
+        <h4>Pagina's & Secties</h4>
+        <div class="note-box">Selecteer welke pagina's de website moet bevatten. Elke pagina kan uitgebreid worden met secties.</div>
+        <div id="pages-list"></div>
+        <button class="btn btn-sm" style="margin-top:10px" onclick="addCustomPage()">+ Eigen pagina toevoegen</button>
+      </div>
+
+      <div class="card">
+        <h4>Navigatiestijl</h4>
+        <div class="grid-3">
+          <div class="export-option" onclick="selectNav(this,'top')"><h5>Top Navigatie</h5><p>Horizontale balk bovenaan</p></div>
+          <div class="export-option selected" onclick="selectNav(this,'sticky')"><h5>Sticky Nav</h5><p>Meescrollend bovenaan</p></div>
+          <div class="export-option" onclick="selectNav(this,'sidebar')"><h5>Sidebar Nav</h5><p>Verticale zijbalk (dashboard)</p></div>
+          <div class="export-option" onclick="selectNav(this,'hamburger')"><h5>Hamburger</h5><p>Verborgen menu, mobiel-first</p></div>
+          <div class="export-option" onclick="selectNav(this,'mega')"><h5>Mega Menu</h5><p>Uitklapbaar groot menu</p></div>
+          <div class="export-option" onclick="selectNav(this,'minimal')"><h5>Minimaal</h5><p>Logo + 3-5 links, geen extras</p></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Responsiviteit</h4>
+        <div class="grid-3">
+          <div><label>Mobiel breakpoint (px)</label><input type="number" value="768" id="bpMobile"></div>
+          <div><label>Tablet breakpoint (px)</label><input type="number" value="1024" id="bpTablet"></div>
+          <div><label>Desktop min-breedte (px)</label><input type="number" value="1280" id="bpDesktop"></div>
+        </div>
+        <div style="margin-top:12px">
+          <label>Prioriteit</label>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px"><input type="radio" name="priority" value="mobile"> Mobile-first</label>
+            <label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px"><input type="radio" name="priority" value="desktop" checked> Desktop-first</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === FEATURES PANEL === -->
+  <div class="panel" id="panel-features">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <h3>Categorieën</h3>
+        <div class="sidebar-item active" onclick="switchFeatureCat('general')"><span class="icon">⚙</span>Algemeen</div>
+        <div class="sidebar-item" onclick="switchFeatureCat('content')"><span class="icon">📄</span>Content</div>
+        <div class="sidebar-item" onclick="switchFeatureCat('ecommerce')"><span class="icon">🛒</span>E-commerce</div>
+        <div class="sidebar-item" onclick="switchFeatureCat('marketing')"><span class="icon">📣</span>Marketing</div>
+        <div class="sidebar-item" onclick="switchFeatureCat('technical')"><span class="icon">🔧</span>Technisch</div>
+        <div class="sidebar-item" onclick="switchFeatureCat('security')"><span class="icon">🔒</span>Beveiliging</div>
+      </div>
+      <div class="sidebar-section" style="padding:12px">
+        <div class="section-title">Totaal budget</div>
+        <div style="font-family:var(--font-mono);font-size:18px;margin:8px 0" id="feature-total">€ 0</div>
+        <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono)" id="feature-count">0 functies geselecteerd</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="section-title">
+        Functies & Modules
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" onclick="selectAllFeatures()">Alles aanvinken</button>
+          <button class="btn btn-sm" onclick="clearFeatures()">Alles uitvinken</button>
+        </div>
+      </div>
+      <div class="note-box">Vink aan welke functies de website moet hebben. Prijs is indicatief.</div>
+
+      <div id="features-general" class="feature-cat"></div>
+      <div id="features-content" class="feature-cat" style="display:none"></div>
+      <div id="features-ecommerce" class="feature-cat" style="display:none"></div>
+      <div id="features-marketing" class="feature-cat" style="display:none"></div>
+      <div id="features-technical" class="feature-cat" style="display:none"></div>
+      <div id="features-security" class="feature-cat" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- === PLANNING PANEL === -->
+  <div class="panel" id="panel-planning">
+    <div class="content">
+      <div style="max-width:800px">
+        <div class="section-title">Planning & Budget</div>
+
+        <div class="card">
+          <h4>Tijdlijn per fase</h4>
+          <div style="display:flex;font-family:var(--font-mono);font-size:10px;color:var(--muted);padding:4px 0;gap:12px;align-items:center">
+            <div style="min-width:120px">Fase</div>
+            <div style="width:70px">Dagen</div>
+            <div style="flex:1">Visualisatie</div>
+            <div style="width:80px">Startdatum</div>
+          </div>
+          <div id="timeline-phases"></div>
+        </div>
+
+        <div class="card">
+          <h4>Budget Overzicht</h4>
+          <div class="grid-3">
+            <div><label>Ontwerp (uur/rate)</label><input type="number" id="designHours" value="20" oninput="calcBudget()"> uur</div>
+            <div><label>Development (uur/rate)</label><input type="number" id="devHours" value="40" oninput="calcBudget()"> uur</div>
+            <div><label>Uurtarief (€)</label><input type="number" id="hourlyRate" value="75" oninput="calcBudget()"></div>
+          </div>
+          <div style="margin-top:12px" class="grid-3">
+            <div><label>Extra kosten</label><input type="number" id="extraCosts" value="0" oninput="calcBudget()"></div>
+            <div><label>Hosting/jaar (€)</label><input type="number" id="hostingCost" value="120" oninput="calcBudget()"></div>
+            <div><label>Onderhoud/maand (€)</label><input type="number" id="maintenanceCost" value="50" oninput="calcBudget()"></div>
+          </div>
+          <div id="budget-summary" style="margin-top:16px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:2px;font-family:var(--font-mono);font-size:12px"></div>
+        </div>
+
+        <div class="card">
+          <h4>Mijlpalen & Afspraken</h4>
+          <div id="milestones-list">
+            <div class="timeline-row">
+              <input type="text" placeholder="Mijlpaal" style="flex:2">
+              <input type="date" style="flex:1">
+              <select style="flex:1"><option>Designer</option><option>Klant</option><option>Beide</option></select>
+            </div>
+          </div>
+          <button class="btn btn-sm" style="margin-top:10px" onclick="addMilestone()">+ Mijlpaal toevoegen</button>
+        </div>
+
+        <div class="card">
+          <h4>Opmerkingen & Voorwaarden</h4>
+          <textarea id="termsNotes" style="min-height:120px" placeholder="Bijv. betaalschema, revisies inbegrepen, contentleveringsdeadline..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === EXPORT PANEL === -->
+  <div class="panel" id="panel-export">
+    <div class="content">
+      <div style="max-width:700px">
+        <div class="section-title">Export & Deel</div>
+
+        <div class="card">
+          <h4>Exportformaat kiezen</h4>
+          <div class="grid-3" id="export-formats">
+            <div class="export-option selected" data-format="pdf" onclick="selectExport(this)">
+              <h5>📄 PDF Brief</h5>
+              <p>Volledige projectbrief, printklaar A4</p>
+            </div>
+            <div class="export-option" data-format="html" onclick="selectExport(this)">
+              <h5>🌐 HTML Presentatie</h5>
+              <p>Interactieve browser-presentatie voor de klant</p>
+            </div>
+            <div class="export-option" data-format="css" onclick="selectExport(this)">
+              <h5>🎨 CSS Variabelen</h5>
+              <p>Kleurenpalet + typografie als CSS :root</p>
+            </div>
+            <div class="export-option" data-format="json" onclick="selectExport(this)">
+              <h5>{ } JSON</h5>
+              <p>Alle projectdata als JSON bestand</p>
+            </div>
+            <div class="export-option" data-format="figma" onclick="selectExport(this)">
+              <h5>🖼 Figma Tokens</h5>
+              <p>Design tokens voor Figma / Style Dictionary</p>
+            </div>
+            <div class="export-option" data-format="txt" onclick="selectExport(this)">
+              <h5>📝 Tekst Samenvatting</h5>
+              <p>Plain text voor e-mail of Notion</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Exportopties</h4>
+          <div class="grid-2">
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:12px"><input type="checkbox" id="expIncludeColors" checked> Kleurenpalet</label>
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:12px"><input type="checkbox" id="expIncludeTypo" checked> Typografie</label>
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:12px"><input type="checkbox" id="expIncludeLayout" checked> Layout keuzes</label>
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:12px"><input type="checkbox" id="expIncludeFeatures" checked> Functielijst</label>
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:12px"><input type="checkbox" id="expIncludeBudget" checked> Budget & planning</label>
+            <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:12px"><input type="checkbox" id="expIncludeNotes" checked> Notities</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Documentinstellingen</h4>
+          <div class="grid-2">
+            <div><label>Documenttitel</label><input type="text" id="docTitle" placeholder="Projectbrief - Bedrijfsnaam"></div>
+            <div><label>Versienummer</label><input type="text" id="docVersion" value="v1.0"></div>
+            <div><label>Opgesteld door</label><input type="text" id="docAuthor" placeholder="Jouw naam"></div>
+            <div><label>Datum</label><input type="date" id="docDate"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="doExport()">↓ Exporteer geselecteerd formaat</button>
+          <button class="btn" onclick="exportAll()">↓ Exporteer alles (ZIP)</button>
+          <button class="btn" onclick="copyToClipboard()">⎘ Kopieer naar klembord</button>
+        </div>
+
+        <div id="export-preview" class="card" style="display:none;margin-top:16px">
+          <h4>Voorvertoning Export</h4>
+          <pre id="export-content" style="font-family:var(--font-mono);font-size:11px;white-space:pre-wrap;max-height:300px;overflow-y:auto;background:var(--bg);padding:12px;border:1px solid var(--border);border-radius:2px"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- STATUS BAR -->
+<div id="statusbar">
+  <span id="sb-project">WebPlan+ v2.0</span>
+  <span id="sb-colors">0 kleuren</span>
+  <span id="sb-features">0 functies</span>
+  <span class="sb-right" id="sb-time"></span>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <div class="modal-header">
+      Exporteer Projectbrief
+      <button onclick="closeModal()" style="background:none;border:none;cursor:pointer;font-size:16px">✕</button>
+    </div>
+    <div class="modal-body" id="modal-export-content"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Sluiten</button>
+      <button class="btn btn-primary" onclick="downloadExport()">↓ Downloaden</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  palette: { primary: ['#1a1a1a', '#374151'], secondary: ['#dc2626'], neutral: ['#f5f5f4', '#ffffff', '#d4d4d4'] },
+  typography: { heading: 'Georgia', body: 'system-ui' },
+  layout: 'centered',
+  nav: 'sticky',
+  radius: 'sm',
+  spacing: 'balanced',
+  features: {},
+  pages: [],
+  exportFormat: 'pdf',
+  currentPanel: 'brief'
+};
+
+// ============================================================
+// PANEL SWITCHING
+// ============================================================
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#topbar nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+  state.currentPanel = name;
+  updateStatusBar();
+  if (currentProjectId) autoSave();
+}
+
+function switchDesignTab(tab) {
+  document.querySelectorAll('#panel-design .tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#panel-design .sidebar-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('design-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function switchFeatureCat(cat) {
+  document.querySelectorAll('.feature-cat').forEach(f => f.style.display = 'none');
+  document.querySelectorAll('#panel-features .sidebar-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('features-' + cat).style.display = 'block';
+  event.target.classList.add('active');
+}
+
+// ============================================================
+// COLOR PALETTE
+// ============================================================
+function renderPalette(type) {
+  const container = document.getElementById(type + '-palette');
+  container.innerHTML = '';
+  state.palette[type].forEach((color, i) => {
+    const sw = document.createElement('div');
+    sw.className = 'color-swatch';
+    sw.style.background = color;
+    sw.innerHTML = `<div class="swatch-label">${color}</div><button class="remove-color" onclick="removeColor('${type}',${i})">✕</button>`;
+    container.appendChild(sw);
+  });
+}
+
+function addColor(type) {
+  const picker = document.getElementById('colorPicker' + capitalize(type));
+  const hex = document.getElementById('colorHex' + capitalize(type));
+  const val = hex.value.trim() || picker.value;
+  if (!val.match(/^#[0-9a-fA-F]{3,6}$/)) {
+    const c = picker.value; 
+    state.palette[type].push(c);
+  } else {
+    state.palette[type].push(val);
+  }
+  renderPalette(type);
+  updateStatusBar();
+}
+
+function removeColor(type, i) {
+  state.palette[type].splice(i, 1);
+  renderPalette(type);
+  updateStatusBar();
+}
+
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+const colorPresets = [
+  { name: 'Classic Business', colors: ['#1e293b','#3b82f6','#f1f5f9','#ffffff','#64748b'] },
+  { name: 'Warm Brand', colors: ['#1c1917','#f97316','#fef3c7','#ffffff','#78716c'] },
+  { name: 'Green Nature', colors: ['#14532d','#22c55e','#f0fdf4','#ffffff','#4b5563'] },
+  { name: 'Purple Creative', colors: ['#1e1b4b','#8b5cf6','#f5f3ff','#ffffff','#6b7280'] },
+  { name: 'Minimal B&W', colors: ['#000000','#404040','#f5f5f5','#ffffff','#9ca3af'] },
+  { name: 'Rose Gold Luxury', colors: ['#1c1917','#b45309','#fef7ed','#fff8f3','#78716c'] },
+  { name: 'Dark Tech', colors: ['#020617','#22d3ee','#0f172a','#1e293b','#475569'] },
+  { name: 'Red Energy', colors: ['#0f172a','#dc2626','#fef2f2','#ffffff','#6b7280'] },
+];
+
+function renderPresets() {
+  const container = document.getElementById('preset-list');
+  container.innerHTML = '';
+  colorPresets.forEach(preset => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.style.cursor = 'pointer';
+    div.innerHTML = `
+      <div class="preset-label">${preset.name}</div>
+      <div class="preset-palette">${preset.colors.map(c => `<div class="pc" style="background:${c}"></div>`).join('')}</div>
+      <button class="btn btn-sm" onclick="applyPreset(${JSON.stringify(preset.colors).replace(/"/g,'&quot;')})">Toepassen</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function applyPreset(colors) {
+  state.palette.primary = colors.slice(0, 2);
+  state.palette.secondary = [colors[2] || '#dc2626'];
+  state.palette.neutral = colors.slice(2);
+  renderPalette('primary');
+  renderPalette('secondary');
+  renderPalette('neutral');
+  updateStatusBar();
+}
+
+function autoColors() {
+  const hue = Math.floor(Math.random() * 360);
+  const comp = (hue + 180) % 360;
+  state.palette.primary = [hslToHex(hue, 60, 20), hslToHex(hue, 55, 40)];
+  state.palette.secondary = [hslToHex(comp, 70, 45)];
+  state.palette.neutral = ['#f5f5f4', '#ffffff', '#e5e5e5'];
+  ['primary','secondary','neutral'].forEach(renderPalette);
+  updateStatusBar();
+}
+
+function hslToHex(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+}
+
+// ============================================================
+// TYPOGRAPHY
+// ============================================================
+const headingFonts = [
+  { name: 'Georgia', style: 'Georgia, serif', cat: 'Serif' },
+  { name: 'Playfair Display', style: "'Playfair Display', serif", cat: 'Serif' },
+  { name: 'Helvetica Neue', style: "'Helvetica Neue', sans-serif", cat: 'Sans-serif' },
+  { name: 'Bebas Neue', style: "'Bebas Neue', cursive", cat: 'Display' },
+  { name: 'IBM Plex Mono', style: "'IBM Plex Mono', monospace", cat: 'Mono' },
+  { name: 'Fraunces', style: "Fraunces, serif", cat: 'Variable Serif' },
+];
+
+const bodyFonts = [
+  { name: 'Georgia', style: 'Georgia, serif', cat: 'Serif' },
+  { name: 'Helvetica Neue', style: "'Helvetica Neue', sans-serif", cat: 'Sans-serif' },
+  { name: 'IBM Plex Sans', style: "'IBM Plex Sans', sans-serif", cat: 'Sans-serif' },
+  { name: 'Times New Roman', style: "'Times New Roman', serif", cat: 'Serif' },
+  { name: 'Courier New', style: "'Courier New', monospace", cat: 'Mono' },
+  { name: 'Verdana', style: 'Verdana, sans-serif', cat: 'Sans-serif' },
+];
+
+function renderFonts() {
+  const hc = document.getElementById('heading-fonts');
+  const bc = document.getElementById('body-fonts');
+  hc.innerHTML = '';
+  bc.innerHTML = '';
+
+  headingFonts.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'font-card' + (state.typography.heading === f.name ? ' selected' : '');
+    d.onclick = () => { state.typography.heading = f.name; renderFonts(); };
+    d.innerHTML = `<div class="font-preview" style="font-family:${f.style}">Aa Bb Cc</div><div class="font-meta">${f.name} — ${f.cat}</div>`;
+    hc.appendChild(d);
+  });
+
+  bodyFonts.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'font-card' + (state.typography.body === f.name ? ' selected' : '');
+    d.onclick = () => { state.typography.body = f.name; renderFonts(); };
+    d.innerHTML = `<div class="font-preview" style="font-family:${f.style};font-size:14px">De snelle bruine vos springt over de luie hond.</div><div class="font-meta">${f.name} — ${f.cat}</div>`;
+    bc.appendChild(d);
+  });
+}
+
+function updateFontScale() {
+  const base = parseInt(document.getElementById('baseFontSize').value);
+  const ratio = parseFloat(document.getElementById('scaleRatio').value);
+  document.getElementById('base-size-val').textContent = base;
+  const sizes = {
+    'xs': Math.round(base / ratio),
+    'sm': base,
+    'md': Math.round(base * ratio),
+    'lg': Math.round(base * ratio * ratio),
+    'xl': Math.round(base * ratio * ratio * ratio),
+    '2xl': Math.round(base * ratio * ratio * ratio * ratio),
+    '3xl': Math.round(base * ratio * ratio * ratio * ratio * ratio),
+  };
+  const container = document.getElementById('font-scale-preview');
+  container.innerHTML = Object.entries(sizes).map(([name, px]) =>
+    `<div style="display:flex;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);width:30px">${name}</div>
+      <div style="font-size:${px}px;line-height:1">${px}px</div>
+    </div>`
+  ).join('');
+}
+
+// ============================================================
+// LAYOUTS
+// ============================================================
+const layouts = [
+  { id: 'centered', name: 'Centered', html: `<div class="lt-bar" style="height:8px;margin-bottom:4px"></div><div class="lt-hero"></div><div class="lt-row" style="margin-top:4px"><div class="lt-col"></div><div class="lt-col"></div><div class="lt-col"></div></div>` },
+  { id: 'sidebar-left', name: 'Sidebar Links', html: `<div class="lt-bar" style="height:8px;margin-bottom:4px"></div><div class="lt-row"><div class="lt-sidebar"></div><div class="lt-main"></div></div>` },
+  { id: 'fullwidth', name: 'Full Width', html: `<div class="lt-bar" style="height:8px;margin-bottom:4px"></div><div class="lt-full" style="margin-bottom:4px"></div><div class="lt-full"></div>` },
+  { id: 'magazine', name: 'Magazine', html: `<div class="lt-bar" style="height:8px;margin-bottom:4px"></div><div class="lt-hero" style="flex:1;margin-bottom:4px"></div><div class="lt-row"><div class="lt-col"></div><div class="lt-col"></div><div class="lt-col"></div><div class="lt-col"></div></div>` },
+  { id: 'landing', name: 'Landing Page', html: `<div class="lt-hero" style="flex:3;margin-bottom:4px"></div><div class="lt-row" style="flex:1;margin-bottom:4px"><div class="lt-col"></div><div class="lt-col"></div></div><div class="lt-full" style="flex:1"></div>` },
+  { id: 'portfolio', name: 'Portfolio Grid', html: `<div class="lt-bar" style="height:8px;margin-bottom:4px"></div><div class="lt-row"><div class="lt-col"></div><div class="lt-col" style="flex:2"></div></div><div class="lt-row" style="margin-top:4px"><div class="lt-col" style="flex:2"></div><div class="lt-col"></div></div>` },
+  { id: 'dashboard', name: 'Dashboard', html: `<div class="lt-row" style="height:100%"><div class="lt-sidebar" style="background:#1a1a1a"></div><div style="flex:1;display:flex;flex-direction:column;gap:4px"><div class="lt-bar" style="height:8px"></div><div class="lt-row" style="flex:1"><div class="lt-col"></div><div class="lt-col"></div><div class="lt-col"></div></div></div></div>` },
+  { id: 'blog', name: 'Blog Lijst', html: `<div class="lt-bar" style="height:8px;margin-bottom:4px"></div><div style="display:flex;flex-direction:column;gap:4px;flex:1"><div class="lt-full"></div><div class="lt-full"></div><div class="lt-full"></div></div>` },
+];
+
+function renderLayouts() {
+  const g = document.getElementById('layout-grid');
+  g.innerHTML = '';
+  layouts.forEach(l => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div class="layout-thumb ${state.layout === l.id ? 'selected' : ''}" id="lt-${l.id}" onclick="selectLayout('${l.id}')">${l.html}</div>
+      <div class="layout-label">${l.name}</div>
+    `;
+    g.appendChild(wrap);
+  });
+}
+
+function selectLayout(id) {
+  state.layout = id;
+  renderLayouts();
+}
+
+// ============================================================
+// PAGES
+// ============================================================
+const defaultPages = [
+  { name: 'Home', checked: true, sections: ['Hero / Banner', 'Over ons kort', 'Diensten', 'CTA'] },
+  { name: 'Over Ons', checked: true, sections: ['Verhaallijn', 'Team', 'Waarden'] },
+  { name: 'Diensten', checked: false, sections: ['Dienstoverzicht', 'Details', 'Prijzen'] },
+  { name: 'Portfolio', checked: false, sections: ['Projectgrid', 'Case studies'] },
+  { name: 'Blog', checked: false, sections: ['Artikellijst', 'Categorieën', 'Zoeken'] },
+  { name: 'Contact', checked: true, sections: ['Contactformulier', 'Kaart', 'Gegevens'] },
+  { name: 'FAQ', checked: false, sections: ['Accordion FAQ', 'Zoekbalk'] },
+  { name: 'Webshop', checked: false, sections: ['Productgrid', 'Filters', 'Cart'] },
+  { name: 'Pricepage', checked: false, sections: ['Prijstabellen', 'Vergelijking', 'CTA'] },
+  { name: '404 Pagina', checked: true, sections: ['Foutmelding', 'Teruglink'] },
+];
+
+function renderPages() {
+  const container = document.getElementById('pages-list');
+  container.innerHTML = '';
+  defaultPages.forEach((page, i) => {
+    const d = document.createElement('div');
+    d.style.borderBottom = '1px solid var(--border)';
+    d.style.padding = '10px 0';
+    d.innerHTML = `
+      <label style="display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;font-size:13px;font-weight:500">
+        <input type="checkbox" ${page.checked ? 'checked' : ''} onchange="togglePage(${i})">
+        ${page.name}
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted)">${page.sections.length} secties</span>
+      </label>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;margin-left:24px">
+        ${page.sections.map(s => `<span class="tag">${s}</span>`).join('')}
+      </div>
+    `;
+    container.appendChild(d);
+  });
+}
+
+function togglePage(i) { defaultPages[i].checked = !defaultPages[i].checked; }
+
+function addCustomPage() {
+  const name = prompt('Paginanaam:');
+  if (name) defaultPages.push({ name, checked: true, sections: [] });
+  renderPages();
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function selectNav(el, nav) {
+  document.querySelectorAll('#panel-layout .export-option').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  state.nav = nav;
+}
+
+// ============================================================
+// FEATURES
+// ============================================================
+const featureData = {
+  general: [
+    { name: 'Responsief design (mobile)', effort: '2u', price: 150, essential: true },
+    { name: 'Contactformulier', effort: '1u', price: 75 },
+    { name: 'Cookie melding (GDPR)', effort: '1u', price: 50, essential: true },
+    { name: 'Google Maps integratie', effort: '1u', price: 50 },
+    { name: 'WhatsApp chat button', effort: '0.5u', price: 30 },
+    { name: 'Live chat (Tawk.to / Crisp)', effort: '1u', price: 60 },
+    { name: 'Meertaligheid (NL/EN)', effort: '4u', price: 300 },
+    { name: 'Zoekfunctie', effort: '3u', price: 200 },
+    { name: 'Dark mode', effort: '2u', price: 120 },
+    { name: 'Printversie pagina', effort: '1u', price: 60 },
+  ],
+  content: [
+    { name: 'CMS (WordPress/Webflow)', effort: '8u', price: 600, essential: true },
+    { name: 'Blog systeem', effort: '4u', price: 300 },
+    { name: 'Nieuwsarchief', effort: '2u', price: 150 },
+    { name: 'FAQ module', effort: '2u', price: 120 },
+    { name: 'Carrousel / Slider', effort: '2u', price: 100 },
+    { name: 'Video achtergrond', effort: '1u', price: 80 },
+    { name: 'Afbeeldingsgalerij', effort: '2u', price: 120 },
+    { name: 'Portfolio module', effort: '4u', price: 280 },
+    { name: 'Testimonials / Reviews', effort: '2u', price: 120 },
+    { name: 'Pop-up / Modal', effort: '1.5u', price: 90 },
+  ],
+  ecommerce: [
+    { name: 'Productcatalogus', effort: '8u', price: 600, essential: true },
+    { name: 'Winkelwagen & checkout', effort: '6u', price: 500, essential: true },
+    { name: 'iDEAL / Stripe betaling', effort: '4u', price: 350, essential: true },
+    { name: 'Productfilter & zoeken', effort: '4u', price: 300 },
+    { name: 'Wishlist', effort: '3u', price: 200 },
+    { name: 'Klantaccounts', effort: '5u', price: 400 },
+    { name: 'Kortingscodes', effort: '2u', price: 150 },
+    { name: 'Productreviews', effort: '3u', price: 200 },
+    { name: 'Voorraadbeheeer', effort: '4u', price: 300 },
+    { name: 'Facturering automatisch', effort: '3u', price: 250 },
+  ],
+  marketing: [
+    { name: 'Google Analytics 4', effort: '1u', price: 60 },
+    { name: 'SEO basis optimalisatie', effort: '4u', price: 300, essential: true },
+    { name: 'Meta tags / Open Graph', effort: '1u', price: 50 },
+    { name: 'Sitemap XML', effort: '0.5u', price: 30 },
+    { name: 'Mailchimp nieuwsbrief', effort: '2u', price: 150 },
+    { name: 'Social media knoppen', effort: '1u', price: 50 },
+    { name: 'Social share buttons', effort: '1u', price: 50 },
+    { name: 'Google Tag Manager', effort: '1u', price: 60 },
+    { name: 'Facebook Pixel', effort: '1u', price: 60 },
+    { name: 'Landing page builder', effort: '6u', price: 450 },
+  ],
+  technical: [
+    { name: 'Hosting setup & SSL', effort: '2u', price: 150, essential: true },
+    { name: 'Domeinkoppeling', effort: '0.5u', price: 30, essential: true },
+    { name: 'Snelheidsoptimalisatie', effort: '4u', price: 300 },
+    { name: 'CDN integratie', effort: '2u', price: 150 },
+    { name: 'Database (MySQL/PostgreSQL)', effort: '4u', price: 350 },
+    { name: 'API integratie', effort: '6u', price: 500 },
+    { name: 'Webhook / automation', effort: '3u', price: 250 },
+    { name: 'PWA (Progressive Web App)', effort: '8u', price: 700 },
+    { name: 'Load balancing', effort: '4u', price: 400 },
+    { name: 'Stagingomgeving', effort: '2u', price: 150 },
+  ],
+  security: [
+    { name: 'SSL certificaat', effort: '0.5u', price: 0, essential: true },
+    { name: 'GDPR / AVG compliance', effort: '3u', price: 200, essential: true },
+    { name: 'Spam beveiliging (reCAPTCHA)', effort: '1u', price: 60 },
+    { name: '2-factor authenticatie', effort: '2u', price: 150 },
+    { name: 'Firewall & WAF', effort: '2u', price: 200 },
+    { name: 'Automatische backups', effort: '1u', price: 60 },
+    { name: 'Uptime monitoring', effort: '1u', price: 50 },
+    { name: 'Login beveiliging', effort: '2u', price: 120 },
+    { name: 'Malware scanning', effort: '1u', price: 60 },
+    { name: 'IP blokkering / Geo-filter', effort: '2u', price: 150 },
+  ]
+};
+
+function renderFeatures() {
+  Object.entries(featureData).forEach(([cat, features]) => {
+    const container = document.getElementById('features-' + cat);
+    container.innerHTML = `
+      <div style="display:flex;font-family:var(--font-mono);font-size:10px;color:var(--muted);padding:4px 12px;gap:10px;border-bottom:1px solid var(--border);margin-bottom:6px">
+        <div style="width:20px"></div>
+        <div style="flex:1">Functie</div>
+        <div style="width:60px">Inspanning</div>
+        <div style="width:55px;text-align:right">Prijs</div>
+        <div style="width:55px;text-align:right">Soort</div>
+      </div>
+    `;
+    features.forEach((f, i) => {
+      const key = cat + '_' + i;
+      const div = document.createElement('div');
+      div.className = 'feature-item';
+      div.innerHTML = `
+        <input type="checkbox" id="feat-${key}" ${state.features[key] ? 'checked' : ''} onchange="toggleFeature('${key}', ${f.price}, this.checked)">
+        <div class="fi-name">${f.name}</div>
+        <div class="fi-effort">${f.effort}</div>
+        <div class="fi-price">€ ${f.price}</div>
+        <div>${f.essential ? '<span class="item-tag essential">Basis</span>' : '<span class="item-tag optional">Optioneel</span>'}</div>
+      `;
+      container.appendChild(div);
+    });
+  });
+}
+
+function toggleFeature(key, price, checked) {
+  state.features[key] = checked;
+  updateFeatureTotal();
+  updateStatusBar();
+}
+
+function updateFeatureTotal() {
+  let total = 0, count = 0;
+  Object.entries(state.features).forEach(([key, checked]) => {
+    if (checked) {
+      const [cat, i] = key.split('_');
+      total += featureData[cat][parseInt(i)].price;
+      count++;
+    }
+  });
+  document.getElementById('feature-total').textContent = '€ ' + total.toLocaleString('nl-NL');
+  document.getElementById('feature-count').textContent = count + ' functies geselecteerd';
+}
+
+function selectAllFeatures() {
+  document.querySelectorAll('.feature-item input[type="checkbox"]').forEach(cb => {
+    cb.checked = true;
+    const key = cb.id.replace('feat-','');
+    const [cat, i] = key.split('_');
+    state.features[key] = true;
+  });
+  updateFeatureTotal();
+}
+
+function clearFeatures() {
+  document.querySelectorAll('.feature-item input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+  state.features = {};
+  updateFeatureTotal();
+}
+
+// ============================================================
+// PLANNING
+// ============================================================
+const phases = [
+  { name: 'Briefing & Research', days: 3 },
+  { name: 'Wireframes', days: 5 },
+  { name: 'Design', days: 10 },
+  { name: 'Development', days: 20 },
+  { name: 'Content invullen', days: 5 },
+  { name: 'Testen & QA', days: 5 },
+  { name: 'Lancering', days: 2 },
+];
+
+function renderTimeline() {
+  const container = document.getElementById('timeline-phases');
+  container.innerHTML = '';
+  const total = phases.reduce((s, p) => s + p.days, 0);
+  let offset = 0;
+  phases.forEach((phase, i) => {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() + offset);
+    const row = document.createElement('div');
+    row.className = 'timeline-row';
+    row.innerHTML = `
+      <div class="phase">${phase.name}</div>
+      <input type="number" value="${phase.days}" min="1" style="width:60px" oninput="updatePhase(${i}, this.value)">
+      <div style="flex:1;background:var(--bg);border-radius:2px;height:8px;overflow:hidden">
+        <div style="width:${(phase.days/total*100)}%;height:100%;background:var(--accent);border-radius:2px;transition:width 0.3s" id="phase-bar-${i}"></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);width:80px">${startDate.toLocaleDateString('nl-NL')}</div>
+    `;
+    container.appendChild(row);
+    offset += phase.days;
+  });
+  calcBudget();
+}
+
+function updatePhase(i, val) {
+  phases[i].days = parseInt(val) || 1;
+  renderTimeline();
+}
+
+function calcBudget() {
+  const dh = parseInt(document.getElementById('designHours')?.value || 20);
+  const dev = parseInt(document.getElementById('devHours')?.value || 40);
+  const rate = parseInt(document.getElementById('hourlyRate')?.value || 75);
+  const extra = parseInt(document.getElementById('extraCosts')?.value || 0);
+  const hosting = parseInt(document.getElementById('hostingCost')?.value || 120);
+  const maint = parseInt(document.getElementById('maintenanceCost')?.value || 50);
+  const design = dh * rate;
+  const development = dev * rate;
+  const total = design + development + extra;
+  const container = document.getElementById('budget-summary');
+  if (!container) return;
+  container.innerHTML = `
+    <table style="width:100%;border-collapse:collapse">
+      <tr><td>Ontwerp (${dh}u × €${rate})</td><td style="text-align:right">€ ${design.toLocaleString('nl-NL')}</td></tr>
+      <tr><td>Development (${dev}u × €${rate})</td><td style="text-align:right">€ ${development.toLocaleString('nl-NL')}</td></tr>
+      <tr><td>Extra kosten</td><td style="text-align:right">€ ${extra.toLocaleString('nl-NL')}</td></tr>
+      <tr style="border-top:2px solid var(--border);font-weight:700"><td>Totaal eenmalig</td><td style="text-align:right">€ ${total.toLocaleString('nl-NL')}</td></tr>
+      <tr style="color:var(--muted)"><td>Hosting / jaar</td><td style="text-align:right">€ ${hosting}</td></tr>
+      <tr style="color:var(--muted)"><td>Onderhoud / maand</td><td style="text-align:right">€ ${maint}</td></tr>
+    </table>
+  `;
+}
+
+function addMilestone() {
+  const list = document.getElementById('milestones-list');
+  const row = document.createElement('div');
+  row.className = 'timeline-row';
+  row.innerHTML = `
+    <input type="text" placeholder="Mijlpaal" style="flex:2">
+    <input type="date" style="flex:1">
+    <select style="flex:1"><option>Designer</option><option>Klant</option><option>Beide</option></select>
+    <button class="btn btn-sm" onclick="this.parentElement.remove()">✕</button>
+  `;
+  list.appendChild(row);
+}
+
+function addCompetitor() {
+  const list = document.getElementById('competitors-list');
+  const row = document.createElement('div');
+  row.className = 'timeline-row';
+  row.innerHTML = `
+    <input type="text" placeholder="Concurrent" style="flex:1">
+    <input type="text" placeholder="URL" style="flex:1">
+    <input type="text" placeholder="Sterk punt" style="flex:1">
+    <button class="btn btn-sm" onclick="this.parentElement.remove()">✕</button>
+  `;
+  list.appendChild(row);
+}
+
+// ============================================================
+// SPACING / RADIUS
+// ============================================================
+function setRadius(r) {
+  state.radius = r;
+  const labels = { none: 'Geen (0px)', sm: 'Klein (4px)', md: 'Middel (8px)', xl: 'Groot (20px)' };
+  document.getElementById('radius-val').textContent = labels[r];
+}
+
+function setSpacing(s) {
+  state.spacing = s;
+  document.querySelectorAll('#design-spacing .export-option').forEach(e => e.classList.remove('selected'));
+  event.target.closest('.export-option').classList.add('selected');
+}
+
+// ============================================================
+// LIVE MOCKUP
+// ============================================================
+function applyColorsToMockup() {
+  const p = state.palette;
+  const primary = p.primary[0] || '#1a1a1a';
+  const accent = p.secondary[0] || '#dc2626';
+  const bg = p.neutral[0] || '#f5f5f4';
+
+  document.getElementById('mockup-nav').style.background = primary;
+  document.getElementById('mockup-nav').style.color = '#fff';
+  document.getElementById('mockup-hero').style.background = bg;
+  document.getElementById('mockup-btn').style.background = accent;
+  document.getElementById('mockup-btn').style.color = '#fff';
+  document.getElementById('mockup-brand').textContent = document.getElementById('company')?.value || 'Bedrijfsnaam';
+}
+
+// ============================================================
+// PREVIEW / SUMMARY
+// ============================================================
+function updatePreview() {
+  const company = document.getElementById('company')?.value || '—';
+  const goal = document.getElementById('websiteGoal')?.value || '—';
+  const audience = document.getElementById('targetAudience')?.value || '—';
+  const desc = document.getElementById('projectDesc')?.value || '—';
+  const personalities = [...document.querySelectorAll('#personality-tags input:checked')].map(i => i.value).join(', ') || '—';
+
+  const colorCount = Object.values(state.palette).flat().length;
+  const featureCount = Object.values(state.features).filter(Boolean).length;
+  const selectedPages = defaultPages.filter(p => p.checked).map(p => p.name).join(', ') || '—';
+
+  const colors = [...state.palette.primary, ...state.palette.secondary].slice(0, 5);
+
+  document.getElementById('summary-content').innerHTML = `
+    <div class="summary-block">
+      <div class="sb-label">Bedrijf</div>
+      <div class="sb-val" style="font-weight:600">${company}</div>
+    </div>
+    <div class="summary-block">
+      <div class="sb-label">Doel</div>
+      <div class="sb-val">${goal}</div>
+    </div>
+    <div class="summary-block">
+      <div class="sb-label">Doelgroep</div>
+      <div class="sb-val">${audience}</div>
+    </div>
+    <div class="summary-block">
+      <div class="sb-label">Omschrijving</div>
+      <div class="sb-val" style="font-size:11px">${desc}</div>
+    </div>
+    <div class="summary-block">
+      <div class="sb-label">Uitstraling</div>
+      <div class="sb-val">${personalities}</div>
+    </div>
+    <div class="summary-block">
+      <div class="sb-label">Kleuren (${colorCount})</div>
+      <div class="summary-colors">${colors.map(c => `<div class="sc" style="background:${c}" title="${c}"></div>`).join('')}</div>
+    </div>
+    <div class="summary-block">
+      <div class="sb-label">Lettertype</div>
+      <div class="sb-val">${state.typography.heading} / ${state.typography.body}</div>
+    </div>
+    <div class="summary-block">
+      <div class="sb-label">Lay-out</div>
+      <div class="sb-val">${state.layout} · Nav: ${state.nav}</div>
+    </div>
+    <div class="summary-block">
+      <div class="sb-label">Pagina's</div>
+      <div class="sb-val" style="font-size:11px">${selectedPages}</div>
+    </div>
+    <div class="summary-block">
+      <div class="sb-label">Functies</div>
+      <div class="sb-val">${featureCount} geselecteerd</div>
+    </div>
+  `;
+}
+
+// ============================================================
+// STATUS BAR
+// ============================================================
+function updateStatusBar() {
+  const colorCount = Object.values(state.palette).flat().length;
+  const featureCount = Object.values(state.features).filter(Boolean).length;
+  const project = document.getElementById('projectName')?.value || 'Project';
+  document.getElementById('sb-project').textContent = project;
+  document.getElementById('sb-colors').textContent = colorCount + ' kleuren';
+  document.getElementById('sb-features').textContent = featureCount + ' functies';
+
+  // completion
+  let score = 0;
+  if (document.getElementById('company')?.value) score += 15;
+  if (colorCount > 2) score += 20;
+  if (state.typography.heading !== 'Georgia') score += 10;
+  if (state.layout) score += 15;
+  if (featureCount > 0) score += 20;
+  if (document.getElementById('designHours')?.value) score += 10;
+  if (document.getElementById('projectDesc')?.value) score += 10;
+  document.getElementById('completion-pct').textContent = score + '% compleet';
+}
+
+// ============================================================
+// AUTO GENERATE
+// ============================================================
+function autoGenerate() {
+  autoColors();
+  const randLayout = layouts[Math.floor(Math.random() * layouts.length)];
+  state.layout = randLayout.id;
+  renderLayouts();
+  alert('⚡ Auto-gegenereerd!\n\n• Nieuw kleurenpalet aangemaakt\n• Lay-out geselecteerd: ' + randLayout.name + '\n\nPas naar wens aan in de Design & Layout tabs.');
+}
+
+// ============================================================
+// EXPORT
+// ============================================================
+function selectExport(el) {
+  document.querySelectorAll('#export-formats .export-option').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  state.exportFormat = el.dataset.format;
+}
+
+function buildProjectData() {
+  return {
+    project: document.getElementById('projectName')?.value,
+    client: document.getElementById('clientName')?.value,
+    company: document.getElementById('company')?.value,
+    contact: document.getElementById('contact')?.value,
+    email: document.getElementById('email')?.value,
+    sector: document.getElementById('sector')?.value,
+    goal: document.getElementById('websiteGoal')?.value,
+    audience: document.getElementById('targetAudience')?.value,
+    description: document.getElementById('projectDesc')?.value,
+    references: document.getElementById('references')?.value,
+    personalities: [...document.querySelectorAll('#personality-tags input:checked')].map(i => i.value),
+    palette: state.palette,
+    typography: state.typography,
+    layout: state.layout,
+    nav: state.nav,
+    radius: state.radius,
+    spacing: state.spacing,
+    pages: defaultPages.filter(p => p.checked).map(p => p.name),
+    features: Object.entries(state.features).filter(([,v]) => v).map(([k]) => {
+      const [cat, i] = k.split('_');
+      return featureData[cat][parseInt(i)]?.name;
+    }).filter(Boolean),
+    budget: {
+      designHours: document.getElementById('designHours')?.value,
+      devHours: document.getElementById('devHours')?.value,
+      rate: document.getElementById('hourlyRate')?.value,
+      hosting: document.getElementById('hostingCost')?.value,
+      maintenance: document.getElementById('maintenanceCost')?.value,
+    },
+    timeline: phases,
+    notes: document.getElementById('briefNotes')?.value,
+    terms: document.getElementById('termsNotes')?.value,
+    version: document.getElementById('docVersion')?.value,
+    author: document.getElementById('docAuthor')?.value,
+  };
+}
+
+function generateCSSVars(d) {
+  return `:root {
+  /* === WebPlan+ Export: ${d.project} ===
+     Client: ${d.company}
+     Generated: ${new Date().toLocaleDateString('nl-NL')}
+  */
+
+  /* Primary Colors */
+${d.palette.primary.map((c, i) => `  --color-primary-${i+1}: ${c};`).join('\n')}
+
+  /* Secondary Colors */
+${d.palette.secondary.map((c, i) => `  --color-secondary-${i+1}: ${c};`).join('\n')}
+
+  /* Neutral Colors */
+${d.palette.neutral.map((c, i) => `  --color-neutral-${i+1}: ${c};`).join('\n')}
+
+  /* Typography */
+  --font-heading: '${d.typography.heading}', serif;
+  --font-body: '${d.typography.body}', sans-serif;
+
+  /* Border Radius */
+  --radius: ${state.radius === 'none' ? '0' : state.radius === 'sm' ? '4px' : state.radius === 'md' ? '8px' : '20px'};
+
+  /* Spacing base */
+  --spacing-base: ${state.spacing === 'compact' ? '12px' : state.spacing === 'balanced' ? '16px' : '24px'};
+}`;
+}
+
+function generateFigmaTokens(d) {
+  const tokens = {
+    color: {
+      primary: {},
+      secondary: {},
+      neutral: {}
+    },
+    typography: {
+      heading: { fontFamily: { value: d.typography.heading }, fontWeight: { value: '700' } },
+      body: { fontFamily: { value: d.typography.body }, fontWeight: { value: '400' } }
+    },
+    borderRadius: { value: state.radius === 'none' ? '0' : state.radius === 'sm' ? '4' : state.radius === 'md' ? '8' : '20', type: 'borderRadius' }
+  };
+  d.palette.primary.forEach((c, i) => tokens.color.primary[`${i+1}00`] = { value: c, type: 'color' });
+  d.palette.secondary.forEach((c, i) => tokens.color.secondary[`${i+1}00`] = { value: c, type: 'color' });
+  d.palette.neutral.forEach((c, i) => tokens.color.neutral[`${i+1}00`] = { value: c, type: 'color' });
+  return JSON.stringify(tokens, null, 2);
+}
+
+function generateTextSummary(d) {
+  return `WEBPLAN+ PROJECTBRIEF
+${'='.repeat(40)}
+Project:   ${d.project}
+Klant:     ${d.company}
+Contact:   ${d.contact} — ${d.email}
+Versie:    ${d.version}
+Auteur:    ${d.author}
+Datum:     ${new Date().toLocaleDateString('nl-NL')}
+
+PROJECTOMSCHRIJVING
+${'-'.repeat(30)}
+Doel:       ${d.goal}
+Doelgroep:  ${d.audience}
+Omschrijving:
+${d.description}
+
+UITSTRALING
+${'-'.repeat(30)}
+${d.personalities.join(', ')}
+
+KLEURENPALET
+${'-'.repeat(30)}
+Primair:    ${d.palette.primary.join(', ')}
+Secundair:  ${d.palette.secondary.join(', ')}
+Neutraal:   ${d.palette.neutral.join(', ')}
+
+TYPOGRAFIE
+${'-'.repeat(30)}
+Heading: ${d.typography.heading}
+Body:    ${d.typography.body}
+
+LAY-OUT
+${'-'.repeat(30)}
+Structuur: ${d.layout}
+Navigatie: ${d.nav}
+
+PAGINA'S
+${'-'.repeat(30)}
+${d.pages.map(p => '• ' + p).join('\n')}
+
+FUNCTIES
+${'-'.repeat(30)}
+${d.features.map(f => '✓ ' + f).join('\n')}
+
+BUDGET (INDICATIEF)
+${'-'.repeat(30)}
+Ontwerp:    ${d.budget.designHours}u × €${d.budget.rate} = €${d.budget.designHours * d.budget.rate}
+Development: ${d.budget.devHours}u × €${d.budget.rate} = €${d.budget.devHours * d.budget.rate}
+Totaal:     €${(parseInt(d.budget.designHours) + parseInt(d.budget.devHours)) * parseInt(d.budget.rate)}
+Hosting/jaar: €${d.budget.hosting}
+Onderhoud/mnd: €${d.budget.maintenance}
+
+TIJDLIJN
+${'-'.repeat(30)}
+${d.timeline.map(p => `${p.name}: ${p.days} dagen`).join('\n')}
+Totaal: ${d.timeline.reduce((s,p) => s+p.days, 0)} dagen
+
+NOTITIES
+${'-'.repeat(30)}
+${d.notes || '—'}
+
+${d.terms ? `VOORWAARDEN\n${'-'.repeat(30)}\n${d.terms}` : ''}
+`;
+}
+
+function generateHTMLPresentation(d) {
+  const colors = d.palette.primary.concat(d.palette.secondary);
+  const primary = colors[0] || '#1a1a1a';
+  const accent = d.palette.secondary[0] || '#dc2626';
+  return `<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projectbrief – ${d.company}</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f5f5f4; color: #1a1a1a; margin: 0; padding: 0; }
+  header { background: ${primary}; color: #fff; padding: 40px; }
+  header h1 { font-size: 36px; margin: 0 0 8px; }
+  header p { opacity: 0.7; margin: 0; }
+  .badge { display: inline-block; background: ${accent}; color: #fff; padding: 4px 12px; border-radius: 2px; font-size: 12px; margin-top: 12px; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px; }
+  section { background: #fff; border-radius: 4px; padding: 24px; margin-bottom: 20px; border: 1px solid #e5e5e5; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #666; margin: 0 0 16px; }
+  .swatches { display: flex; gap: 8px; }
+  .swatch { width: 48px; height: 48px; border-radius: 4px; border: 1px solid rgba(0,0,0,.1); }
+  ul { padding-left: 20px; margin: 0; }
+  li { padding: 4px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .kv { margin-bottom: 10px; }
+  .k { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; }
+  .v { font-size: 14px; margin-top: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>${d.company}</h1>
+  <p>Projectbrief — ${d.goal}</p>
+  <span class="badge">${d.version} · ${new Date().toLocaleDateString('nl-NL')}</span>
+</header>
+<main>
+  <div class="grid">
+    <section>
+      <h2>Projectinfo</h2>
+      <div class="kv"><div class="k">Doel</div><div class="v">${d.goal}</div></div>
+      <div class="kv"><div class="k">Doelgroep</div><div class="v">${d.audience}</div></div>
+      <div class="kv"><div class="k">Uitstraling</div><div class="v">${d.personalities.join(', ')}</div></div>
+    </section>
+    <section>
+      <h2>Kleurenpalet</h2>
+      <div class="swatches">${colors.concat(d.palette.neutral).map(c => `<div class="swatch" style="background:${c}" title="${c}"></div>`).join('')}</div>
+      <div style="margin-top:12px;font-size:12px;color:#666">Primair: ${d.palette.primary.join(', ')}</div>
+    </section>
+  </div>
+  <section>
+    <h2>Omschrijving</h2>
+    <p>${d.description}</p>
+  </section>
+  <div class="grid">
+    <section>
+      <h2>Pagina's (${d.pages.length})</h2>
+      <ul>${d.pages.map(p => `<li>${p}</li>`).join('')}</ul>
+    </section>
+    <section>
+      <h2>Functies (${d.features.length})</h2>
+      <ul>${d.features.slice(0,10).map(f => `<li>${f}</li>`).join('')}${d.features.length > 10 ? `<li>+${d.features.length-10} meer...</li>` : ''}</ul>
+    </section>
+  </div>
+  <section>
+    <h2>Budget (indicatief)</h2>
+    <div class="grid">
+      <div>
+        <div class="kv"><div class="k">Ontwerp</div><div class="v">€ ${parseInt(d.budget.designHours)*parseInt(d.budget.rate)}</div></div>
+        <div class="kv"><div class="k">Development</div><div class="v">€ ${parseInt(d.budget.devHours)*parseInt(d.budget.rate)}</div></div>
+        <div class="kv"><div class="k"><strong>Totaal</strong></div><div class="v"><strong>€ ${(parseInt(d.budget.designHours)+parseInt(d.budget.devHours))*parseInt(d.budget.rate)}</strong></div></div>
+      </div>
+      <div>
+        <div class="kv"><div class="k">Hosting/jaar</div><div class="v">€ ${d.budget.hosting}</div></div>
+        <div class="kv"><div class="k">Onderhoud/mnd</div><div class="v">€ ${d.budget.maintenance}</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>`;
+}
+
+function doExport() {
+  const d = buildProjectData();
+  let content = '';
+  let filename = '';
+  let mime = 'text/plain';
+
+  if (state.exportFormat === 'css') { content = generateCSSVars(d); filename = 'webplan-tokens.css'; mime = 'text/css'; }
+  else if (state.exportFormat === 'json') { content = JSON.stringify(d, null, 2); filename = 'webplan-project.json'; mime = 'application/json'; }
+  else if (state.exportFormat === 'figma') { content = generateFigmaTokens(d); filename = 'webplan-figma-tokens.json'; mime = 'application/json'; }
+  else if (state.exportFormat === 'txt') { content = generateTextSummary(d); filename = 'webplan-brief.txt'; }
+  else if (state.exportFormat === 'html') { content = generateHTMLPresentation(d); filename = 'webplan-presentatie.html'; mime = 'text/html'; }
+  else { content = generateTextSummary(d); filename = 'webplan-brief.txt'; }
+
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+
+  document.getElementById('export-preview').style.display = 'block';
+  document.getElementById('export-content').textContent = content.substring(0, 2000) + (content.length > 2000 ? '\n... (afgekort)' : '');
+}
+
+function exportAll() {
+  const d = buildProjectData();
+  const formats = [
+    { content: generateCSSVars(d), name: 'tokens.css', mime: 'text/css' },
+    { content: JSON.stringify(d, null, 2), name: 'project.json', mime: 'application/json' },
+    { content: generateFigmaTokens(d), name: 'figma-tokens.json', mime: 'application/json' },
+    { content: generateTextSummary(d), name: 'brief.txt', mime: 'text/plain' },
+    { content: generateHTMLPresentation(d), name: 'presentatie.html', mime: 'text/html' },
+  ];
+  formats.forEach((f, i) => {
+    setTimeout(() => {
+      const blob = new Blob([f.content], { type: f.mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'webplan-' + f.name;
+      a.click();
+    }, i * 300);
+  });
+}
+
+function copyToClipboard() {
+  const d = buildProjectData();
+  navigator.clipboard.writeText(generateTextSummary(d)).then(() => alert('✓ Gekopieerd naar klembord!'));
+}
+
+function openExportModal() {
+  updatePreview();
+  const d = buildProjectData();
+  document.getElementById('modal-export-content').innerHTML = `
+    <div class="note-box">Kies een exportformaat in de Export tab en klik "Exporteer".</div>
+    <pre style="font-family:var(--font-mono);font-size:11px;white-space:pre-wrap;max-height:400px;overflow-y:auto;background:var(--bg);padding:12px;border:1px solid var(--border);border-radius:2px">${generateTextSummary(d).substring(0,1500)}</pre>
+  `;
+  document.getElementById('export-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('export-modal').classList.remove('open'); }
+function downloadExport() { doExport(); closeModal(); }
+
+// ============================================================
+// RADIUS / SPACING HELPERS
+// ============================================================
+function selectNav(el, nav) {
+  document.querySelectorAll('#panel-layout .card:nth-child(3) .export-option').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  state.nav = nav;
+}
+
+// ============================================================
+// INIT ALL (deferred until project is opened)
+// ============================================================
+function initProjectUI() {
+  ['primary','secondary','neutral'].forEach(renderPalette);
+  renderPresets();
+  renderFonts();
+  updateFontScale();
+  renderLayouts();
+  renderPages();
+  renderFeatures();
+  renderTimeline();
+  updateStatusBar();
+  calcBudget();
+  updatePreview();
+  document.querySelectorAll('input[type="color"]').forEach(picker => {
+    picker.addEventListener('input', () => {
+      const hex = picker.id.replace('colorPicker','');
+      const hexInput = document.getElementById('colorHex' + hex);
+      if (hexInput) hexInput.value = picker.value;
+    });
+  });
+}
+
+// ============================================================
+// PINCODE
+// ============================================================
+const CORRECT_PIN = '7564';
+let pinBuffer = '';
+
+function pinPress(v) {
+  const err = document.getElementById('pin-error');
+  err.textContent = '';
+  document.querySelectorAll('.pin-digit').forEach(d => d.classList.remove('error'));
+
+  if (v === 'del') { pinBuffer = pinBuffer.slice(0, -1); }
+  else if (v === 'clr') { pinBuffer = ''; }
+  else if (pinBuffer.length < 4) { pinBuffer += v; }
+
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById('pd' + i);
+    el.textContent = i < pinBuffer.length ? '●' : '·';
+    el.classList.toggle('filled', i < pinBuffer.length);
+  }
+
+  if (pinBuffer.length === 4) {
+    if (pinBuffer === CORRECT_PIN) {
+      document.getElementById('pinscreen').style.opacity = '0';
+      document.getElementById('pinscreen').style.transition = 'opacity 0.4s';
+      setTimeout(() => {
+        document.getElementById('pinscreen').style.display = 'none';
+        showDashboard();
+      }, 400);
+    } else {
+      document.querySelectorAll('.pin-digit').forEach(d => d.classList.add('error'));
+      err.textContent = 'Onjuiste code — probeer opnieuw';
+      setTimeout(() => {
+        pinBuffer = '';
+        for (let i = 0; i < 4; i++) {
+          const el = document.getElementById('pd' + i);
+          el.textContent = '·';
+          el.classList.remove('filled','error');
+        }
+        err.textContent = '';
+      }, 800);
+    }
+  }
+}
+
+// Keyboard support for pincode
+document.addEventListener('keydown', e => {
+  if (document.getElementById('pinscreen').style.display !== 'none' &&
+      !document.getElementById('pinscreen').style.opacity) {
+    if (e.key >= '0' && e.key <= '9') pinPress(e.key);
+    else if (e.key === 'Backspace') pinPress('del');
+    else if (e.key === 'Escape') pinPress('clr');
+  }
+});
+
+// ============================================================
+// FIREBASE SETUP
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyApiQBv5gJV3wd4CfeUpYNbCslo_gUYXwo",
+  authDomain: "webplan-a7cfe.firebaseapp.com",
+  projectId: "webplan-a7cfe",
+  storageBucket: "webplan-a7cfe.firebasestorage.app",
+  messagingSenderId: "534054006573",
+  appId: "1:534054006573:web:5551e4e1b9169aca046da4",
+  measurementId: "G-C74MZP4MN5"
+};
+
+// We use a localStorage fallback since no real Firebase config is provided.
+// To enable real Firebase: replace FIREBASE_CONFIG above and uncomment the import lines.
+let db = null;
+let useFirebase = false;
+
+async function initFirebase() {
+  try {
+    // Dynamic import attempt
+    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js');
+    const { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } =
+      await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+    
+    // Only connect if config has real values
+    if (!FIREBASE_CONFIG.apiKey.includes('Demo')) {
+      const app = initializeApp(FIREBASE_CONFIG);
+      db = getFirestore(app);
+      useFirebase = true;
+      window._fs = { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, db };
+    }
+  } catch(e) {}
+}
+
+// ============================================================
+// PROJECT STORAGE (Firebase + localStorage fallback)
+// ============================================================
+const STORAGE_KEY = 'webplan_projects';
+
+function loadProjectsFromStorage() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+}
+
+function saveProjectsToStorage(projects) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+}
+
+async function fetchProjects() {
+  if (useFirebase && window._fs) {
+    try {
+      const snap = await window._fs.getDocs(window._fs.collection(window._fs.db, 'projects'));
+      const projects = [];
+      snap.forEach(d => projects.push({ id: d.id, ...d.data() }));
+      return projects;
+    } catch(e) {}
+  }
+  return loadProjectsFromStorage();
+}
+
+async function saveProjectToDb(project) {
+  if (useFirebase && window._fs) {
+    try {
+      if (project.id) {
+        const ref = window._fs.doc(window._fs.db, 'projects', project.id);
+        await window._fs.updateDoc(ref, { ...project, updatedAt: window._fs.serverTimestamp() });
+        return project.id;
+      } else {
+        const ref = await window._fs.addDoc(window._fs.collection(window._fs.db, 'projects'), {
+          ...project, createdAt: window._fs.serverTimestamp(), updatedAt: window._fs.serverTimestamp()
+        });
+        return ref.id;
+      }
+    } catch(e) {}
+  }
+  // LocalStorage fallback
+  const projects = loadProjectsFromStorage();
+  if (project.id) {
+    const idx = projects.findIndex(p => p.id === project.id);
+    if (idx >= 0) { projects[idx] = { ...project, updatedAt: new Date().toISOString() }; }
+  } else {
+    project.id = 'p_' + Date.now();
+    project.createdAt = new Date().toISOString();
+    project.updatedAt = new Date().toISOString();
+    projects.push(project);
+  }
+  saveProjectsToStorage(projects);
+  return project.id;
+}
+
+async function deleteProjectFromDb(id) {
+  if (useFirebase && window._fs) {
+    try {
+      await window._fs.deleteDoc(window._fs.doc(window._fs.db, 'projects', id));
+      return;
+    } catch(e) {}
+  }
+  const projects = loadProjectsFromStorage().filter(p => p.id !== id);
+  saveProjectsToStorage(projects);
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+let allProjects = [];
+let currentProjectId = null;
+let projectOptions = { hideCosts: false, hideTimeline: false, clientPresence: true, showBudget: true };
+
+async function showDashboard() {
+  document.getElementById('dashboard').classList.add('visible');
+  document.getElementById('db-subtitle').textContent = 'Laden...';
+  allProjects = await fetchProjects();
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const grid = document.getElementById('db-grid');
+  const search = (document.getElementById('db-search')?.value || '').toLowerCase();
+  const filtered = allProjects.filter(p =>
+    p.name?.toLowerCase().includes(search) ||
+    p.client?.toLowerCase().includes(search) ||
+    p.company?.toLowerCase().includes(search)
+  );
+
+  grid.innerHTML = '';
+
+  // New project card always first
+  const newCard = document.createElement('div');
+  newCard.className = 'db-new-card';
+  newCard.onclick = () => document.getElementById('new-project-modal').classList.add('open');
+  newCard.innerHTML = `<div class="plus">+</div><div class="nl">Nieuw project aanmaken</div>`;
+  grid.appendChild(newCard);
+
+  filtered.sort((a,b) => (b.updatedAt||'').localeCompare(a.updatedAt||'')).forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'db-project-card';
+    const colors = [...(p.palette?.primary||[]), ...(p.palette?.secondary||[])].slice(0,5);
+    const date = p.updatedAt ? new Date(typeof p.updatedAt === 'string' ? p.updatedAt : p.updatedAt.seconds*1000).toLocaleDateString('nl-NL') : '—';
+    card.innerHTML = `
+      <div class="dpc-name">${p.name || 'Naamloos project'}</div>
+      <div class="dpc-client">${p.company || p.client || '—'}</div>
+      <div class="dpc-meta">
+        <span class="tag">${p.type || '—'}</span>
+        ${p.options?.hideCosts ? '<span class="tag" style="color:#dc2626;border-color:#fca5a5">Kosten verborgen</span>' : ''}
+        ${p.options?.clientPresence ? '<span class="tag" style="color:#16a34a;border-color:#86efac">Presentatiemodus</span>' : ''}
+      </div>
+      <div class="dpc-swatches">${colors.map(c => `<div class="dpc-swatch" style="background:${c}"></div>`).join('')}</div>
+      <div class="dpc-footer">
+        <div class="dpc-date">Bijgewerkt ${date}</div>
+        <div class="dpc-actions">
+          <button class="btn btn-sm" onclick="event.stopPropagation();openProject('${p.id}')">Openen</button>
+          <button class="btn btn-sm" style="color:var(--accent2)" onclick="event.stopPropagation();confirmDeleteProject('${p.id}','${(p.name||'').replace(/'/g,"\\'")}')">✕</button>
+        </div>
+      </div>
+    `;
+    card.ondblclick = () => openProject(p.id);
+    grid.appendChild(card);
+  });
+
+  document.getElementById('db-subtitle').textContent =
+    `${allProjects.length} project${allProjects.length !== 1 ? 'en' : ''} — opgeslagen in ${useFirebase ? 'Firebase Firestore' : 'lokale opslag'}`;
+}
+
+function filterProjects() { renderDashboard(); }
+
+async function confirmDeleteProject(id, name) {
+  if (!confirm(`Project "${name}" verwijderen? Dit kan niet ongedaan worden gemaakt.`)) return;
+  await deleteProjectFromDb(id);
+  allProjects = allProjects.filter(p => p.id !== id);
+  renderDashboard();
+}
+
+// ============================================================
+// NEW PROJECT
+// ============================================================
+function toggleOption(wrapper, key) {
+  const cb = wrapper.querySelector('input[type="checkbox"]');
+  cb.checked = !cb.checked;
+}
+
+async function createNewProject() {
+  const name = document.getElementById('np-name').value.trim();
+  const client = document.getElementById('np-client').value.trim();
+  if (!name) { alert('Vul een projectnaam in.'); return; }
+
+  const options = {
+    hideCosts: document.getElementById('opt-hideCosts').checked,
+    hideTimeline: document.getElementById('opt-hideTimeline').checked,
+    clientPresence: document.getElementById('opt-clientPresence').checked,
+    showBudget: document.getElementById('opt-showBudget').checked,
+  };
+
+  const newProject = {
+    name, client,
+    company: document.getElementById('np-company').value.trim(),
+    type: document.getElementById('np-type').value,
+    options,
+    palette: { primary: ['#1a1a1a','#374151'], secondary: ['#dc2626'], neutral: ['#f5f5f4','#ffffff','#d4d4d4'] },
+    typography: { heading: 'Georgia', body: 'system-ui' },
+    layout: 'centered', nav: 'sticky', radius: 'sm', spacing: 'balanced',
+    features: {}, pages: [], formData: {}
+  };
+
+  const id = await saveProjectToDb(newProject);
+  newProject.id = id;
+  allProjects.push(newProject);
+
+  document.getElementById('new-project-modal').classList.remove('open');
+  // Reset form
+  ['np-name','np-client','np-company'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('opt-hideCosts').checked = false;
+  document.getElementById('opt-hideTimeline').checked = false;
+  document.getElementById('opt-clientPresence').checked = true;
+  document.getElementById('opt-showBudget').checked = true;
+
+  openProject(id);
+}
+
+async function openProject(id) {
+  const project = allProjects.find(p => p.id === id);
+  if (!project) return;
+  currentProjectId = id;
+  projectOptions = project.options || {};
+
+  // Hide dashboard, show app
+  document.getElementById('dashboard').classList.remove('visible');
+
+  // Apply options
+  if (projectOptions.hideCosts) document.body.classList.add('hide-costs');
+  else document.body.classList.remove('hide-costs');
+
+  // Load project data into state
+  if (project.palette) Object.assign(state.palette, project.palette);
+  if (project.typography) Object.assign(state.typography, project.typography);
+  if (project.layout) state.layout = project.layout;
+  if (project.nav) state.nav = project.nav;
+  if (project.features) state.features = project.features;
+
+  // Load form data
+  const fd = project.formData || {};
+  document.getElementById('projectName').value = project.name || '';
+  document.getElementById('clientName').value = project.client || '';
+  Object.entries(fd).forEach(([k,v]) => {
+    const el = document.getElementById(k);
+    if (el) el.value = v;
+  });
+
+  // Init UI
+  initProjectUI();
+
+  // Auto-save on any input change
+  document.querySelectorAll('input[type="text"],input[type="number"],input[type="email"],select,textarea').forEach(el => {
+    el.addEventListener('change', () => autoSave());
+  });
+}
+
+function goToDashboard() {
+  if (currentProjectId) autoSave();
+  document.getElementById('dashboard').classList.add('visible');
+  allProjects.length === 0 ? showDashboard() : renderDashboard();
+}
+
+// ============================================================
+// AUTO-SAVE
+// ============================================================
+let saveTimeout = null;
+function autoSave() {
+  if (!currentProjectId) return;
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(async () => {
+    const project = allProjects.find(p => p.id === currentProjectId);
+    if (!project) return;
+
+    // Collect form data
+    const formData = {};
+    ['company','sector','currentUrl','contact','email','phone','websiteGoal','targetAudience','projectDesc','references','briefNotes','designHours','devHours','hourlyRate','extraCosts','hostingCost','maintenanceCost','termsNotes'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) formData[id] = el.value;
+    });
+
+    Object.assign(project, {
+      name: document.getElementById('projectName')?.value || project.name,
+      client: document.getElementById('clientName')?.value || project.client,
+      palette: JSON.parse(JSON.stringify(state.palette)),
+      typography: { ...state.typography },
+      layout: state.layout,
+      nav: state.nav,
+      features: { ...state.features },
+      formData,
+      updatedAt: new Date().toISOString()
+    });
+
+    await saveProjectToDb(project);
+
+    const ind = document.getElementById('save-indicator');
+    ind.classList.add('show');
+    setTimeout(() => ind.classList.remove('show'), 2000);
+  }, 1200);
+}
+
+// ============================================================
+// KEYBOARD PIN SUPPORT (only when pinscreen visible)
+// ============================================================
+// Already defined above via keydown listener
+
+// ============================================================
+// BOOT
+// ============================================================
+initFirebase();
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('nl-NL');
+document.getElementById('docDate').value = new Date().toISOString().split('T')[0];
+setInterval(() => {
+  const el = document.getElementById('sb-time');
+  if (el) el.textContent = new Date().toLocaleTimeString('nl-NL');
+}, 1000);
+</script>
+</body>
+</html>
